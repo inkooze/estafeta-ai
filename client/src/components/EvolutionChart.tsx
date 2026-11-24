@@ -11,12 +11,12 @@ interface EvolutionChartProps {
   onSelectPractice?: (practice: Practice) => void;
 }
 
-const STATUS_DOT: Record<string, { fill: string; stroke: string; label: string }> = {
-  standard: { fill: '#059669', stroke: '#A7F3D0', label: 'Эталон' },
-  profit_shield: { fill: '#D97706', stroke: '#FDE68A', label: 'Щит профита' },
-  pilot: { fill: '#0284C7', stroke: '#BAE6FD', label: 'Пилот' },
-  archived: { fill: '#E11D48', stroke: '#FECDD3', label: 'Архив' },
-  vetoed: { fill: '#64748B', stroke: '#CBD5E1', label: 'Вето' },
+const STATUS_DOT: Record<string, { fill: string; ring: string; label: string }> = {
+  standard: { fill: '#21A038', ring: '#C2EED0', label: 'Эталон' },
+  profit_shield: { fill: '#D97706', ring: '#FDE6B6', label: 'Щит профита' },
+  pilot: { fill: '#0D9488', ring: '#BCECE7', label: 'Пилот' },
+  archived: { fill: '#DC2626', ring: '#FACDCD', label: 'Архив' },
+  vetoed: { fill: '#64748B', ring: '#DCE2E8', label: 'Снято вручную' },
 };
 
 export const EvolutionChart: React.FC<EvolutionChartProps> = ({
@@ -30,7 +30,7 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({
   const height = 280;
   const padL = 48;
   const padR = 22;
-  const padT = 22;
+  const padT = 20;
   const padB = 38;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
@@ -54,58 +54,50 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({
     <div className="relative">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full h-auto rounded-2xl border border-emerald-900/10 bg-white/90"
+        className="w-full h-auto rounded-2xl border border-[#E5E9EE] bg-white"
       >
-        {/* 4 квадранта матрицы отбора */}
-        {/* Левый верх: Щит профита */}
+        {/* Чистые пастельные зоны матрицы без эмодзи */}
         <rect
           x={padL}
           y={padT}
           width={thX - padL}
           height={thY - padT}
-          fill="#FEF3C7"
-          fillOpacity="0.48"
+          fill="#FEF7E8"
         />
-        {/* Правый верх: Эталон */}
         <rect
           x={thX}
           y={padT}
           width={padL + plotW - thX}
           height={thY - padT}
-          fill="#D1FAE5"
-          fillOpacity="0.52"
+          fill="#EAF8F0"
         />
-        {/* Левый низ: Зона отсева */}
         <rect
           x={padL}
           y={thY}
           width={thX - padL}
           height={padT + plotH - thY}
-          fill="#FFE4E6"
-          fillOpacity="0.45"
+          fill="#FDF0F0"
         />
-        {/* Правый низ: Низкий профит */}
         <rect
           x={thX}
           y={thY}
           width={padL + plotW - thX}
           height={padT + plotH - thY}
-          fill="#F1F5F9"
-          fillOpacity="0.6"
+          fill="#F6F8FA"
         />
 
         {/* Подписи квадрантов */}
-        <text x={padL + 8} y={padT + 16} className="fill-amber-800 text-[10px] font-bold">
-          🛡️ ЩИТ ПРОФИТА (неудобно, но выгодно)
+        <text x={padL + 10} y={padT + 18} className="fill-[#9A5B04] text-[10px] font-semibold">
+          Щит профита (профит выше порога)
         </text>
-        <text x={thX + 8} y={padT + 16} className="fill-emerald-800 text-[10px] font-bold">
-          ⭐ ЭТАЛОН (удобно + профит)
+        <text x={thX + 10} y={padT + 18} className="fill-[#166534] text-[10px] font-semibold">
+          Эталон (удобно и выгодно)
         </text>
-        <text x={padL + 8} y={padT + plotH - 8} className="fill-rose-700 text-[10px] font-bold">
-          🗑️ ОТСЕВ В АРХИВ
+        <text x={padL + 10} y={padT + plotH - 9} className="fill-[#991B1B] text-[10px] font-semibold">
+          Зона отсева в архив
         </text>
-        <text x={thX + 8} y={padT + plotH - 8} className="fill-slate-500 text-[10px] font-semibold">
-          Пилот / слабый эффект
+        <text x={thX + 10} y={padT + plotH - 9} className="fill-[#64748B] text-[10px] font-medium">
+          Пилот / низкий профит
         </text>
 
         {/* Пороговые линии */}
@@ -114,9 +106,9 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({
           y1={padT}
           x2={thX}
           y2={padT + plotH}
-          stroke="#059669"
+          stroke="#21A038"
           strokeDasharray="4 4"
-          strokeWidth="1.5"
+          strokeWidth="1.25"
         />
         <line
           x1={padL}
@@ -125,21 +117,20 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({
           y2={thY}
           stroke="#D97706"
           strokeDasharray="4 4"
-          strokeWidth="1.5"
+          strokeWidth="1.25"
         />
 
         {/* Оси */}
-        <line x1={padL} y1={padT + plotH} x2={padL + plotW} y2={padT + plotH} stroke="#94A3B8" />
-        <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#94A3B8" />
+        <line x1={padL} y1={padT + plotH} x2={padL + plotW} y2={padT + plotH} stroke="#CBD5E1" />
+        <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#CBD5E1" />
 
-        {/* Деления X */}
         {[0, 30, 60, 100].map((val) => (
           <text
             key={val}
             x={toX(val)}
             y={padT + plotH + 15}
             textAnchor="middle"
-            className="fill-slate-500 text-[10px]"
+            className="fill-[#64748B] text-[10px]"
           >
             {val}%
           </text>
@@ -148,19 +139,18 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({
           x={padL + plotW / 2}
           y={height - 6}
           textAnchor="middle"
-          className="fill-slate-600 text-[10px] font-semibold"
+          className="fill-[#475569] text-[10px] font-medium"
         >
           Удобство для сотрудников C (%)
         </text>
 
-        {/* Деления Y */}
         {[0, 5, 10, 15, 20].map((val) => (
           <text
             key={val}
             x={padL - 8}
             y={toY(val) + 3}
             textAnchor="end"
-            className="fill-slate-500 text-[10px]"
+            className="fill-[#64748B] text-[10px]"
           >
             +{val}%
           </text>
@@ -189,13 +179,13 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({
                 cx={cx}
                 cy={cy}
                 r={isHovered ? 12 : 9}
-                fill={style.stroke}
-                fillOpacity="0.8"
+                fill={style.ring}
+                style={{ transition: 'r 0.2s ease' }}
               />
               <circle
                 cx={cx}
                 cy={cy}
-                r={isHovered ? 7 : 5.5}
+                r={isHovered ? 6.5 : 5}
                 fill={style.fill}
                 stroke="#FFFFFF"
                 strokeWidth="1.5"
@@ -206,12 +196,12 @@ export const EvolutionChart: React.FC<EvolutionChartProps> = ({
       </svg>
 
       {hovered && (
-        <div className="mt-2 rounded-xl bg-slate-900 text-white px-3.5 py-2 text-xs flex items-center justify-between gap-3">
-          <div>
-            <span className="font-bold">{hovered.practice.title}</span>{' '}
-            <span className="text-slate-300">({hovered.practice.department})</span>
+        <div className="mt-2.5 rounded-2xl bg-[#14171A] text-white px-4 py-2.5 text-xs flex items-center justify-between gap-3">
+          <div className="truncate">
+            <span className="font-semibold">{hovered.practice.title}</span>{' '}
+            <span className="text-slate-400">· {hovered.practice.department}</span>
           </div>
-          <div className="font-mono shrink-0 text-emerald-300">
+          <div className="font-mono shrink-0 text-[#8AE64B]">
             C={hovered.practice.ratings.length >= 3 ? hovered.evalRes.rawConveniencePct : hovered.evalRes.bayesianConveniencePct}% · P=+{hovered.practice.profitPct}% · F={hovered.evalRes.fitnessScore}
           </div>
         </div>

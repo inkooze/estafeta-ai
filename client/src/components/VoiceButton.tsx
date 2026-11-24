@@ -45,7 +45,7 @@ export const VoiceButton: React.FC<VoiceButtonProps> = ({
     const SpeechCtor = win.SpeechRecognition || win.webkitSpeechRecognition;
 
     if (!SpeechCtor) {
-      setHint('Голосовой ввод доступен в Chrome / Edge / Яндекс Браузере');
+      setHint('Голосовой ввод поддерживается в Chrome, Edge и Яндекс Браузере');
       window.setTimeout(() => setHint(null), 3500);
       return;
     }
@@ -86,21 +86,18 @@ export const VoiceButton: React.FC<VoiceButtonProps> = ({
         type="button"
         onClick={toggleVoice}
         disabled={disabled}
-        title={listening ? 'Остановить запись голоса' : 'Надиктовать ответ голосом'}
-        className={`relative p-2.5 rounded-xl border transition cursor-pointer disabled:opacity-50 ${
+        title={listening ? 'Остановить запись' : 'Надиктовать голосом'}
+        className={`w-10 h-10 rounded-xl inline-flex items-center justify-center transition cursor-pointer disabled:opacity-50 ${
           listening
-            ? 'bg-rose-500 border-rose-500 text-white shadow-md shadow-rose-500/30'
-            : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+            ? 'bg-rose-500 text-white shadow-sm'
+            : 'bg-[#F2F4F6] text-[#14171A] hover:bg-[#E5E9EE]'
         }`}
       >
-        {listening && (
-          <span className="animate-pulse-ring absolute inset-0 rounded-xl border-2 border-rose-400" />
-        )}
         {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
       </button>
 
       {hint && (
-        <div className="absolute bottom-full right-0 mb-2 w-56 rounded-xl bg-slate-900 text-white text-[11px] px-3 py-2 shadow-lg z-20">
+        <div className="absolute bottom-full right-0 mb-2 w-56 rounded-xl bg-[#14171A] text-white text-[11px] px-3 py-2 shadow-lg z-20">
           {hint}
         </div>
       )}

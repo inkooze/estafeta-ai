@@ -1,30 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  --bg-surface: #f3f7f4;
-  --emerald-deep: #072d20;
-  --emerald-main: #0e7a53;
-  --emerald-bright: #16b979;
-  --mint-glow: #b7f28b;
-  --teal-accent: #0d9488;
+  --sber-ink: #14171a;
+  --sber-muted: #5a6570;
+  --sber-subtle: #88939e;
+  --sber-mint-card: #eff8f5;
+  --sber-surface: #f6f8fa;
+  --sber-pill-bg: #f2f4f6;
+  --sber-grad: linear-gradient(90deg, #96e024 0%, #24b24b 48%, #1bb3b2 100%);
+  --sber-btn-grad: linear-gradient(90deg, #35d457 0%, #23b7a8 100%);
+  --sber-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  font-family: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    sans-serif;
-  color: #0e1f18;
-  background-color: var(--bg-surface);
-  background-image:
-    radial-gradient(at 10% 0%, rgba(16, 185, 129, 0.12) 0px, transparent 48%),
-    radial-gradient(at 90% 8%, rgba(20, 184, 166, 0.11) 0px, transparent 42%),
-    radial-gradient(at 55% 95%, rgba(183, 242, 139, 0.14) 0px, transparent 48%);
+  font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--sber-ink);
+  background-color: #ffffff;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 code,
@@ -33,84 +36,142 @@ pre,
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-.glass-card {
-  background: rgba(255, 255, 255, 0.86);
+.sber-pill-nav {
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(16, 185, 129, 0.14);
   box-shadow:
-    0 12px 34px -14px rgba(7, 45, 32, 0.1),
-    0 2px 6px rgba(7, 45, 32, 0.04);
+    0 8px 30px rgba(20, 23, 26, 0.06),
+    0 1px 2px rgba(20, 23, 26, 0.04);
+  border: 1px solid rgba(20, 23, 26, 0.06);
+  transition: box-shadow 0.3s var(--sber-ease), background-color 0.3s var(--sber-ease);
 }
 
-.glass-dark {
-  background: linear-gradient(135deg, #072e21 0%, #0b3f2c 52%, #0e523a 100%);
-  border: 1px solid rgba(167, 243, 208, 0.16);
+.sber-pill-nav.is-scrolled {
+  background: rgba(255, 255, 255, 0.98);
   box-shadow:
-    0 26px 56px -18px rgba(5, 36, 25, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    0 16px 40px rgba(20, 23, 26, 0.09),
+    0 2px 6px rgba(20, 23, 26, 0.04);
 }
 
-.sber-gradient-btn {
-  background: linear-gradient(135deg, #059669 0%, #10b981 50%, #0d9488 100%);
+.sber-brand-pill {
+  background: var(--sber-grad);
+}
+
+.sber-btn-primary {
+  background: var(--sber-btn-grad);
   color: #ffffff;
-  box-shadow: 0 10px 24px -8px rgba(16, 185, 129, 0.55);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  transition:
+    transform 0.22s var(--sber-ease),
+    box-shadow 0.22s var(--sber-ease),
+    filter 0.22s var(--sber-ease);
+  box-shadow: 0 8px 20px -6px rgba(36, 178, 75, 0.4);
 }
 
-.sber-gradient-btn:hover:not(:disabled) {
+.sber-btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  filter: brightness(1.04);
-  box-shadow: 0 14px 28px -8px rgba(16, 185, 129, 0.65);
+  filter: brightness(1.03);
+  box-shadow: 0 12px 26px -6px rgba(36, 178, 75, 0.5);
 }
 
-.sber-gradient-btn:active:not(:disabled) {
-  transform: translateY(0px);
+.sber-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
 }
 
-@keyframes float3d {
-  0%,
-  100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-7px) rotate(1.2deg);
-  }
+.sber-bento-card {
+  background-color: var(--sber-mint-card);
+  border-radius: 28px;
+  transition:
+    transform 0.35s var(--sber-ease),
+    box-shadow 0.35s var(--sber-ease),
+    background-color 0.35s var(--sber-ease);
 }
 
-@keyframes float3dSlow {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+.sber-bento-card:hover {
+  transform: translateY(-3px);
+  background-color: #e9f6f1;
+  box-shadow: 0 18px 38px -18px rgba(15, 72, 48, 0.16);
 }
 
-@keyframes pulseRing {
-  0% {
-    transform: scale(0.92);
-    opacity: 0.7;
-  }
-  70% {
-    transform: scale(1.16);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.16);
-    opacity: 0;
-  }
+.sber-bento-arrow {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--sber-ink);
+  box-shadow: 0 4px 14px rgba(20, 23, 26, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 0.28s var(--sber-ease),
+    background-color 0.28s var(--sber-ease),
+    color 0.28s var(--sber-ease);
 }
 
-.animate-float-3d {
-  animation: float3d 5.6s ease-in-out infinite;
+.sber-bento-card:hover .sber-bento-arrow {
+  transform: translateX(3px);
+  background: #14171a;
+  color: #ffffff;
 }
 
-.animate-float-slow {
-  animation: float3dSlow 7s ease-in-out infinite;
+.sber-glow-bar {
+  position: relative;
 }
 
-.animate-pulse-ring {
-  animation: pulseRing 2.1s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+.sber-glow-bar::before {
+  content: '';
+  position: absolute;
+  inset: -14px -18px;
+  border-radius: 36px;
+  background: radial-gradient(
+    ellipse at 35% 50%,
+    rgba(150, 224, 36, 0.36) 0%,
+    rgba(36, 178, 75, 0.24) 45%,
+    rgba(27, 179, 178, 0.26) 80%,
+    transparent 100%
+  );
+  filter: blur(22px);
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--sber-ease), transform 0.35s var(--sber-ease);
+}
+
+.sber-glow-bar:focus-within::before {
+  opacity: 1;
+  transform: scale(1.02);
+}
+
+.sber-dark-banner {
+  background: linear-gradient(125deg, #16332a 0%, #1d4236 55%, #235042 100%);
+  border-radius: 28px;
+}
+
+.sber-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.6s var(--sber-ease),
+    transform 0.6s var(--sber-ease);
+}
+
+.sber-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .sber-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .sber-bento-card,
+  .sber-bento-arrow,
+  .sber-btn-primary {
+    transition: none;
+  }
 }

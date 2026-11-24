@@ -1,11 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
-  Briefcase,
   CheckCircle2,
-  MessageSquarePlus,
   Send,
-  Sparkles,
   UserPlus,
   Wrench,
 } from 'lucide-react';
@@ -14,12 +11,15 @@ import type {
   PracticeDomain,
   UserRole,
 } from '@shared/types';
-import { InterviewOrb3D } from '@/components/Art3D';
+import { SberVisual } from '@/components/Art3D';
+import { Reveal } from '@/components/Motion';
 import { VoiceButton } from '@/components/VoiceButton';
 
 interface InterviewsPageProps {
   db: AppDatabase;
   userRole: UserRole;
+  prefillTopic?: string;
+  onClearPrefill?: () => void;
   onAssignInterview: (payload: {
     employeeName: string;
     employeeRole: string;
@@ -38,6 +38,8 @@ interface InterviewsPageProps {
 export const InterviewsPage: React.FC<InterviewsPageProps> = ({
   db,
   userRole,
+  prefillTopic,
+  onClearPrefill,
   onAssignInterview,
   onSendMessage,
   onGoToTrainings,
@@ -48,7 +50,6 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
   const [messageText, setMessageText] = useState('');
   const [sending, setSending] = useState(false);
 
-  // Форма создания / назначения интервью
   const [selectedEmpId, setSelectedEmpId] = useState<string>(
     db.employees[0]?.id ?? 'custom'
   );
@@ -58,6 +59,13 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
   const [domain, setDomain] = useState<PracticeDomain>('corporate');
   const [topic, setTopic] = useState('');
   const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    if (prefillTopic) {
+      setTopic(prefillTopic);
+      onClearPrefill?.();
+    }
+  }, [prefillTopic, onClearPrefill]);
 
   const selectedInterview = useMemo(
     () =>
@@ -122,63 +130,59 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Шапка раздела с 3D-сферой агента */}
-      <section className="glass-card rounded-[28px] p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5">
-        <InterviewOrb3D className="w-24 h-24 sm:w-28 sm:h-28" />
-        <div className="flex-1 space-y-1.5 text-center sm:text-left">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
-            <Sparkles className="w-3 h-3" />
-            Агент-Интервьюер · Захват опыта любого сотрудника
+    <div className="space-y-8 pb-10">
+      {/* Светлая обложка в стиле Сбера */}
+      <Reveal>
+        <section className="rounded-[28px] bg-[#EFF8F5] px-6 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl text-center sm:text-left">
+            <div className="text-xs font-semibold text-[#166534] uppercase tracking-wider">
+              Агент-Интервьюер
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#14171A] tracking-tight">
+              Захват практического опыта
+            </h1>
+            <p className="text-sm text-[#5A6570] leading-relaxed">
+              Не нужно ждать увольнения специалиста: управляющий назначает
+              короткое интервью любому сотруднику или куратору, а агент проверяет
+              дубли в базе и за 2–3 вопроса собирает готовый кейс-тренажёр.
+            </p>
           </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
-            Мои интервью и назначение опросов
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
-            Не ждём увольнения: управляющий может назначить блиц-интервью любому
-            сотруднику или куратору кафедры. Агент проверяет дубли в базе,
-            задаёт 1–2 точных вопроса (можно голосом) и публикует кейс-тренировку.
-          </p>
-        </div>
-      </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Левая колонка: Назначение + очередь интервью */}
-        <div className="lg:col-span-5 space-y-4">
+          <div className="w-28 h-28 sm:w-32 sm:h-32 shrink-0">
+            <SberVisual kind="interview" />
+          </div>
+        </section>
+      </Reveal>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Левая колонка */}
+        <div className="lg:col-span-5 space-y-5">
           <form
             onSubmit={handleCreateInterview}
-            className="glass-card rounded-3xl p-5 space-y-3"
+            className="rounded-[24px] border border-[#E5E9EE] bg-white p-5 space-y-3.5"
           >
-            <div className="flex items-center gap-2 font-extrabold text-sm text-slate-900">
-              {userRole === 'manager' ? (
-                <>
-                  <Briefcase className="w-4 h-4 text-emerald-600" />
-                  Назначить интервью сотруднику (Управляющий)
-                </>
-              ) : (
-                <>
-                  <MessageSquarePlus className="w-4 h-4 text-emerald-600" />
-                  Поделиться своей практикой
-                </>
-              )}
+            <div className="font-semibold text-base text-[#14171A]">
+              {userRole === 'manager'
+                ? 'Назначить интервью сотруднику'
+                : 'Рассказать о своём рабочем приёме'}
             </div>
 
             <div className="space-y-2.5">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Кого опрашиваем
+                <label className="block text-xs font-medium text-[#5A6570] mb-1">
+                  Эксперт
                 </label>
                 <select
                   value={selectedEmpId}
                   onChange={(e) => handleEmpSelect(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#F6F8FA] border border-[#E5E9EE] text-xs font-medium text-[#14171A] focus:outline-none focus:border-[#21A038]"
                 >
                   {db.employees.map((emp) => (
                     <option key={emp.id} value={emp.id}>
                       {emp.name} — {emp.role} ({emp.department})
                     </option>
                   ))}
-                  <option value="custom">+ Указать нового сотрудника / преподавателя</option>
+                  <option value="custom">Новый сотрудник или преподаватель</option>
                 </select>
               </div>
 
@@ -190,14 +194,14 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
                     onChange={(e) => setCustomName(e.target.value)}
                     placeholder="Имя и фамилия"
                     required
-                    className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    className="px-3 py-2 rounded-xl bg-[#F6F8FA] border border-[#E5E9EE] text-xs focus:outline-none focus:border-[#21A038]"
                   />
                   <input
                     type="text"
                     value={customRole}
                     onChange={(e) => setCustomRole(e.target.value)}
                     placeholder="Должность"
-                    className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    className="px-3 py-2 rounded-xl bg-[#F6F8FA] border border-[#E5E9EE] text-xs focus:outline-none focus:border-[#21A038]"
                   />
                 </div>
               )}
@@ -208,21 +212,21 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
                   placeholder="Отдел или кафедра"
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                  className="px-3 py-2 rounded-xl bg-[#F6F8FA] border border-[#E5E9EE] text-xs focus:outline-none focus:border-[#21A038]"
                 />
                 <select
                   value={domain}
                   onChange={(e) => setDomain(e.target.value as PracticeDomain)}
-                  className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                  className="px-3 py-2 rounded-xl bg-[#F6F8FA] border border-[#E5E9EE] text-xs focus:outline-none focus:border-[#21A038]"
                 >
-                  <option value="corporate">Бизнес / Операции</option>
-                  <option value="academic">Вуз / Стажировки</option>
+                  <option value="corporate">Бизнес и операции</option>
+                  <option value="academic">Вуз и стажировки</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Тема или сложный рабочий случай
+                <label className="block text-xs font-medium text-[#5A6570] mb-1">
+                  Тема или нестандартная ситуация
                 </label>
                 <input
                   type="text"
@@ -230,14 +234,14 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="Например: Возврат без чека при сбое терминала"
                   required
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#F6F8FA] border border-[#E5E9EE] text-xs focus:outline-none focus:border-[#21A038]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={creating || !topic.trim()}
-                className="sber-gradient-btn w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="sber-btn-primary w-full py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 {creating
@@ -249,50 +253,52 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
             </div>
           </form>
 
-          {/* Список интервью */}
-          <div className="glass-card rounded-3xl p-4 space-y-2.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
+          {/* Очередь интервью */}
+          <div className="rounded-[24px] bg-[#F6F8FA] p-4 space-y-2.5">
+            <div className="text-xs font-semibold text-[#5A6570] px-1">
               Очередь интервью ({db.interviews.length})
             </div>
 
             <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
               {db.interviews.map((item) => {
                 const active = selectedInterview?.id === item.id;
+                const statusColor =
+                  item.status === 'completed'
+                    ? 'bg-[#21A038]'
+                    : item.assignedByManager
+                      ? 'bg-amber-500'
+                      : 'bg-teal-500';
+                const statusLabel =
+                  item.status === 'completed'
+                    ? 'Кейс собран'
+                    : item.assignedByManager
+                      ? 'Назначено'
+                      : 'В работе';
+
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedId(item.id)}
-                    className={`w-full text-left rounded-2xl p-3.5 border transition cursor-pointer ${
+                    className={`w-full text-left rounded-2xl p-3.5 transition cursor-pointer ${
                       active
-                        ? 'bg-emerald-50 border-emerald-400 shadow-xs'
-                        : 'bg-white/80 border-slate-200 hover:border-emerald-200'
+                        ? 'bg-white shadow-sm border border-[#14171A]/15'
+                        : 'bg-white/75 border border-transparent hover:bg-white'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-xs font-bold text-slate-900">
+                      <span className="text-xs font-semibold text-[#14171A]">
                         {item.employeeName}
                       </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          item.status === 'completed'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : item.assignedByManager
-                              ? 'bg-amber-100 text-amber-900'
-                              : 'bg-sky-100 text-sky-800'
-                        }`}
-                      >
-                        {item.status === 'completed'
-                          ? 'Кейс собран'
-                          : item.assignedByManager
-                            ? 'Назначено'
-                            : 'В процессе'}
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5A6570]">
+                        <span className={`w-1.5 h-1.5 rounded-full ${statusColor}`} />
+                        {statusLabel}
                       </span>
                     </div>
-                    <div className="text-xs text-slate-600 line-clamp-2 font-medium">
+                    <div className="text-xs text-[#14171A] line-clamp-2 font-medium">
                       {item.topic}
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-1">
+                    <div className="text-[11px] text-[#88939E] mt-1">
                       {item.department}
                     </div>
                   </button>
@@ -302,16 +308,16 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
           </div>
         </div>
 
-        {/* Правая колонка: Чат с Агентом-Интервьюером */}
+        {/* Правая колонка: Чат в чистом светлом стиле GigaChat */}
         <div className="lg:col-span-7">
           {selectedInterview ? (
-            <div className="glass-card rounded-3xl flex flex-col h-[620px] overflow-hidden">
-              <div className="px-5 py-4 border-b border-slate-200/80 bg-white/70 flex items-center justify-between gap-3">
-                <div>
-                  <div className="text-xs text-emerald-700 font-bold">
+            <div className="rounded-[28px] border border-[#E5E9EE] bg-white flex flex-col h-[620px] overflow-hidden shadow-[0_14px_34px_-18px_rgba(20,23,26,0.1)]">
+              <div className="px-6 py-4 border-b border-[#E5E9EE] flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-xs font-medium text-[#166534]">
                     {selectedInterview.employeeName} · {selectedInterview.department}
                   </div>
-                  <h2 className="font-extrabold text-sm sm:text-base text-slate-900">
+                  <h2 className="font-semibold text-base text-[#14171A] truncate">
                     {selectedInterview.topic}
                   </h2>
                 </div>
@@ -320,7 +326,7 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
                   <button
                     type="button"
                     onClick={onGoToTrainings}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#191C1F] hover:bg-[#2E343A] text-white text-xs font-semibold shrink-0 cursor-pointer"
                   >
                     <span>К тренировке</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -328,8 +334,7 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
                 )}
               </div>
 
-              {/* Лента сообщений */}
-              <div className="flex-1 overflow-y-auto p-5 space-y-3.5 bg-slate-50/40">
+              <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#FAFBFB]">
                 {selectedInterview.messages.map((msg) => {
                   const isAgent = msg.role === 'agent';
                   return (
@@ -340,45 +345,47 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
                       }`}
                     >
                       <div
-                        className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-xs ${
+                        className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                           isAgent
-                            ? 'bg-white border border-emerald-900/10 text-slate-800 rounded-tl-sm'
-                            : 'bg-gradient-to-br from-emerald-600 to-teal-600 text-white rounded-tr-sm'
+                            ? 'bg-white border border-[#E5E9EE] text-[#14171A] rounded-tl-sm'
+                            : 'bg-[#191C1F] text-white rounded-tr-sm'
                         }`}
                       >
                         {msg.content}
                       </div>
 
-                      {isAgent && msg.toolCallsUsed && msg.toolCallsUsed.length > 0 && (
-                        <div className="mt-1 flex flex-wrap gap-1">
-                          {msg.toolCallsUsed.map((tool) => (
-                            <span
-                              key={tool}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[10px] font-mono text-emerald-800"
-                            >
-                              <Wrench className="w-2.5 h-2.5" />
-                              {tool}()
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                      {isAgent &&
+                        msg.toolCallsUsed &&
+                        msg.toolCallsUsed.length > 0 && (
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {msg.toolCallsUsed.map((tool) => (
+                              <span
+                                key={tool}
+                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EFF8F5] text-[10px] font-mono text-[#166534]"
+                              >
+                                <Wrench className="w-2.5 h-2.5" />
+                                {tool}()
+                              </span>
+                            ))}
+                          </div>
+                        )}
                     </div>
                   );
                 })}
 
                 {selectedInterview.status === 'completed' && (
-                  <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900 flex items-center justify-between gap-3">
+                  <div className="rounded-2xl bg-[#EFF8F5] p-4 text-xs text-[#166534] flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#21A038] shrink-0" />
                       <span>
-                        Интервью завершено! Кейс автоматически опубликован во вкладке{' '}
-                        <strong>«Тренировки»</strong> на Этап {db.currentStage}.
+                        Интервью завершено. Новый кейс добавлен в каталог
+                        тренировок на Этапе {db.currentStage}.
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={onGoToTrainings}
-                      className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold shrink-0 cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-xl bg-[#191C1F] text-white font-semibold shrink-0 cursor-pointer"
                     >
                       Открыть
                     </button>
@@ -386,10 +393,9 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
                 )}
               </div>
 
-              {/* Поле ввода с микрофоном */}
               <form
                 onSubmit={handleSend}
-                className="p-4 border-t border-slate-200/80 bg-white/85 flex items-center gap-2"
+                className="p-4 border-t border-[#E5E9EE] bg-white flex items-center gap-2"
               >
                 <input
                   type="text"
@@ -399,9 +405,9 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
                   placeholder={
                     selectedInterview.status === 'completed'
                       ? 'Интервью завершено — кейс уже создан'
-                      : 'Опиши реальную ситуацию или точные шаги решения...'
+                      : 'Опишите ситуацию или конкретные шаги решения...'
                   }
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:bg-slate-50"
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-[#F6F8FA] border border-[#E5E9EE] text-sm focus:outline-none focus:border-[#21A038] disabled:opacity-60"
                 />
 
                 <VoiceButton
@@ -418,17 +424,17 @@ export const InterviewsPage: React.FC<InterviewsPageProps> = ({
                     !messageText.trim() ||
                     selectedInterview.status === 'completed'
                   }
-                  className="sber-gradient-btn px-4 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="sber-btn-primary px-4 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <Send className="w-4 h-4" />
                   <span className="hidden sm:inline">
-                    {sending ? 'Агент...' : 'Отправить'}
+                    {sending ? 'Думаю...' : 'Отправить'}
                   </span>
                 </button>
               </form>
             </div>
           ) : (
-            <div className="glass-card rounded-3xl p-10 text-center text-slate-500 text-sm">
+            <div className="rounded-[24px] bg-[#F6F8FA] p-10 text-center text-[#5A6570] text-sm">
               Выберите или назначьте интервью слева.
             </div>
           )}

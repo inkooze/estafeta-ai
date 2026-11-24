@@ -43,6 +43,7 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [prefillTopic, setPrefillTopic] = useState<string | undefined>(undefined);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -100,14 +101,14 @@ export function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-emerald-900 font-bold text-sm">
-        Загружаю эволюционную базу знаний «Эстафета»...
+      <div className="min-h-screen flex items-center justify-center bg-white text-[#5A6570] text-sm font-medium">
+        Загружаю базу знаний «Эстафета»...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-white text-[#14171A]">
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -116,8 +117,8 @@ export function App() {
           setUserRole(role);
           showToast(
             role === 'manager'
-              ? 'Режим Управляющего: открыто назначение интервью, профит и вето'
-              : 'Режим Сотрудника: обучение, интервью и оценка удобства'
+              ? 'Режим Управляющего: доступно назначение интервью, профит и вето'
+              : 'Режим Сотрудника: тренировки, интервью и оценка удобства'
           );
         }}
         aiMode={config.mode}
@@ -128,22 +129,20 @@ export function App() {
         onOpenInspector={() => setInspectorOpen(true)}
       />
 
-      {/* Честный баннер ошибки GigaChat API (без тихого переключения в демо) */}
       {apiError && (
-        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 pt-4">
+        <div className="max-w-[1180px] mx-auto w-full px-4 sm:px-6 pt-4">
           <div className="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <div>
-                <strong>Ошибка GigaChat Live (тихой подмены не было):</strong>{' '}
-                {apiError}
+                <strong>Ошибка GigaChat Live:</strong> {apiError}
               </div>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
-                className="px-3 py-1.5 rounded-xl bg-white border border-rose-200 font-bold hover:bg-rose-100 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-white border border-rose-200 font-semibold hover:bg-rose-100 cursor-pointer"
               >
                 Настройки ключа
               </button>
@@ -156,9 +155,9 @@ export function App() {
                     mode: 'simulator',
                   })
                 }
-                className="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold hover:bg-rose-700 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-semibold hover:bg-rose-700 cursor-pointer"
               >
-                Переключить в симулятор
+                Включить симулятор
               </button>
               <button
                 type="button"
@@ -172,11 +171,16 @@ export function App() {
         </div>
       )}
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="flex-1 max-w-[1180px] w-full mx-auto px-4 sm:px-6 pt-6">
         {activeTab === 'trainings' && (
           <TrainingsPage
             db={db}
-            onStartInterviewTab={() => setActiveTab('interviews')}
+            onStartInterviewWithTopic={(topic) => {
+              if (topic) setPrefillTopic(topic);
+              setActiveTab('interviews');
+            }}
+            onGoToEvolution={() => setActiveTab('evolution')}
+            onGoToMath={() => setActiveTab('math')}
             onRequestHint={(practiceId, draft) =>
               withErrorBoundary(() =>
                 requestSocraticHint(config, backendAvailable, practiceId, draft).then(
@@ -205,7 +209,7 @@ export function App() {
               withErrorBoundary(() =>
                 ratePractice(config, backendAvailable, payload).then((res) => {
                   setDb(res.db);
-                  showToast('Спасибо! Ваша оценка учтена в модели эволюции.');
+                  showToast('Оценка учтена в эволюционной модели.');
                 })
               )
             }
@@ -216,6 +220,8 @@ export function App() {
           <InterviewsPage
             db={db}
             userRole={userRole}
+            prefillTopic={prefillTopic}
+            onClearPrefill={() => setPrefillTopic(undefined)}
             onAssignInterview={(payload) =>
               withErrorBoundary(() =>
                 assignInterview(config, backendAvailable, payload).then((res) => {
@@ -223,7 +229,7 @@ export function App() {
                   showToast(
                     payload.assignedByManager
                       ? `Интервью назначено для ${payload.employeeName}`
-                      : 'Новое интервью начато!'
+                      : 'Новое интервью открыто'
                   );
                   return res.session.id;
                 })
@@ -240,7 +246,7 @@ export function App() {
                   setDb(res.db);
                   if (res.createdPractice) {
                     showToast(
-                      `Собран новый кейс: «${res.createdPractice.title}»!`
+                      `Собран кейс: «${res.createdPractice.title}»`
                     );
                   }
                   return { createdPracticeId: res.createdPractice?.id };
@@ -259,7 +265,7 @@ export function App() {
               withErrorBoundary(() =>
                 runEvolutionCycle(config, backendAvailable).then((res) => {
                   setDb(res.db);
-                  showToast(`Этап ${res.stage.stageNumber} завершён!`);
+                  showToast(`Этап ${res.stage.stageNumber} завершён`);
                   return res.stage;
                 })
               )
@@ -273,7 +279,7 @@ export function App() {
                   profitPct
                 ).then((res) => {
                   setDb(res.db);
-                  showToast('Бизнес-профит обновлён и статус пересчитан.');
+                  showToast('Профит обновлён, статус пересчитан.');
                 })
               )
             }
@@ -287,7 +293,7 @@ export function App() {
                   reason
                 ).then((res) => {
                   setDb(res.db);
-                  showToast('Решение управляющего применено к базе знаний.');
+                  showToast('Решение управляющего применено.');
                 })
               )
             }
@@ -297,9 +303,8 @@ export function App() {
         {activeTab === 'math' && <MathModelPage db={db} />}
       </main>
 
-      <footer className="border-t border-emerald-900/10 bg-white/60 py-4 px-6 text-center text-xs text-slate-500">
-        «Эстафета» — прототип для хакатона Сбера «ПрокачAI мышление» (28 ноября 2026) ·
-        Мультиагент GigaChat Tool Calling + двойной эволюционный фильтр знаний
+      <footer className="border-t border-[#E5E9EE] bg-[#F8FAFB] py-5 px-6 text-center text-xs text-[#88939E]">
+        Эстафета · Эволюционирующая база знаний и ИИ-тренажёр · Хакатон «ПрокачAI мышление» (Сбер × РГРТУ)
       </footer>
 
       <AgentInspector
@@ -319,12 +324,12 @@ export function App() {
         onResetDemo={async () => {
           const fresh = await resetAllData(config, backendAvailable);
           setDb(fresh);
-          showToast('База знаний сброшена к исходным демо-данным.');
+          showToast('База знаний сброшена к демо-данным.');
         }}
       />
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-2xl bg-slate-900 text-white px-4 py-3 text-xs font-semibold shadow-xl border border-emerald-400/30">
+        <div className="fixed bottom-5 right-5 z-50 rounded-2xl bg-[#14171A] text-white px-4 py-3 text-xs font-medium shadow-xl">
           {toast}
         </div>
       )}
