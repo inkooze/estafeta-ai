@@ -24,6 +24,14 @@ import {
 
 const CONFIG_STORAGE_KEY = 'estafeta_gigachat_config_v1';
 
+export function hasSavedConfig(): boolean {
+  try {
+    return Boolean(localStorage.getItem(CONFIG_STORAGE_KEY));
+  } catch {
+    return false;
+  }
+}
+
 export const DEFAULT_GIGACHAT_CONFIG: GigaChatConfig = {
   mode: 'simulator',
   authKey: '',

@@ -12,6 +12,7 @@ import {
   DEFAULT_GIGACHAT_CONFIG,
   evaluateTrainingAnswer,
   fetchInitialState,
+  hasSavedConfig,
   loadConfig,
   ratePractice,
   requestSocraticHint,
@@ -55,7 +56,12 @@ export function App() {
       if (!active) return;
       setBackendAvailable(health.available);
       setHasEnvKey(health.hasEnvKey);
-      const initial = await fetchInitialState(config, health.available);
+      let effectiveConfig = config;
+      if (health.available && health.hasEnvKey && !hasSavedConfig()) {
+        effectiveConfig = { ...config, mode: 'gigachat' };
+        setConfig(effectiveConfig);
+      }
+      const initial = await fetchInitialState(effectiveConfig, health.available);
       if (!active) return;
       setDb(initial);
       setLoading(false);
